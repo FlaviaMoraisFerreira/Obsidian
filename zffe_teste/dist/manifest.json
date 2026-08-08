@@ -1,0 +1,144 @@
+{
+	"$schema": "https://schemas.lp.sap.com/sapui5/1.120/manifest/designtime/4.0/manifest.json",
+	"_version": "1.60.0",
+	"sap.app": {
+		"id": "sap.ui.zffeteste",
+		"type": "application",
+		"i18n": {
+			"bundleUrl": "i18n/i18n.properties",
+			"supportedLocales": [
+				""
+			]
+		},
+		"applicationVersion": {
+			"version": "0.0.1"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"sourceTemplate": {
+			"id": "@sap/generator-fiori:lrop",
+			"version": "1.19.1"
+		},
+		"dataSources": {
+			"annotation": {
+				"type": "ODataAnnotation",
+				"uri": "annotations/annotation.xml",
+				"settings": {
+					"localUri": "annotations/annotation.xml"
+				}
+			},
+			"mainService": {
+				"uri": "/sap/opu/odata4/iwbep/all/srvd/sap/zui_ffe/0001/",
+				"type": "OData",
+				"settings": {
+					"annotations": [
+						"annotation"
+					],
+					"localUri": "localService/mainService/metadata.xml",
+					"odataVersion": "4.0"
+				}
+			}
+		}
+	},
+	"sap.ui5": {
+		"flexEnabled": true,
+		"dependencies": {
+			"minUI5Version": "1.120.14",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.fe.templates": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "sap.ui.zffeteste.i18n.i18n",
+					"supportedLocales": [
+						""
+					]
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			}
+		},
+		"routing": {
+			"routes": [
+				{
+					"pattern": ":?query:",
+					"name": "ZFFE_C_TESTEList",
+					"target": "ZFFE_C_TESTEList"
+				},
+				{
+					"pattern": "ZFFE_C_TESTE({key}):?query:",
+					"name": "ZFFE_C_TESTEObjectPage",
+					"target": "ZFFE_C_TESTEObjectPage"
+				}
+			],
+			"targets": {
+				"ZFFE_C_TESTEList": {
+					"type": "Component",
+					"id": "ZFFE_C_TESTEList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/ZFFE_C_TESTE",
+							"variantManagement": "Page",
+							"navigation": {
+								"ZFFE_C_TESTE": {
+									"detail": {
+										"route": "ZFFE_C_TESTEObjectPage"
+									}
+								}
+							},
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									},
+									"actions": {
+										"Button": {
+											"press": "sap.ui.zffeteste.ext.controller.Button.CopyButton",
+											"visible": true,
+											"enabled": true,
+											"requiresSelection": true,
+											"text": "Copiar"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"ZFFE_C_TESTEObjectPage": {
+					"type": "Component",
+					"id": "ZFFE_C_TESTEObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"editableHeaderContent": false,
+							"contextPath": "/ZFFE_C_TESTE"
+						}
+					}
+				}
+			}
+		},
+		"flexBundle": false
+	},
+	"sap.fiori": {
+		"registrationIds": [],
+		"archeType": "transactional"
+	}
+}

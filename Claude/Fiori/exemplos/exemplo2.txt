@@ -1,0 +1,1040 @@
+exemplo query
+
+@AbapCatalog.sqlViewName: ''
+@AbapCatalog.compiler.compareFilter: true
+@AbapCatalog.preserveKey: true
+@AccessControl.authorizationCheck: #CHECK
+@OData.publish: true
+@VDM.viewType: #CONSUMPTION
+@Analytics.query: true
+@EndUserText.label: ''
+
+define view Yyyyyyyyy with parameters
+    @Consumption.hidden: true
+    @Environment.systemField: #SYSTEM_LANGUAGE
+    P_Language                    : sylangu,
+    @Consumption.hidden: true
+    @Environment.systemField: #SYSTEM_DATE
+    P_KeyDate                     : fagl_keydate,
+    @Consumption.hidden: true
+    @Environment.systemField: #USER
+    P_BusinessUser                : syuname,
+
+    @AnalyticsDetails.query.variableSequence : 10
+    @Consumption.valueHelp: '_AssetKeyFigureSet'
+    @Consumption.defaultValue: 'ABS_DEF'
+    P_AssetAccountingKeyFigureSet : faa_key_figure_set,
+
+    @AnalyticsDetails.query.variableSequence : 20
+    @Consumption.valueHelp: '_CompanyCodeAssetVH'
+    @Consumption.defaultValue: '1000'
+    @Consumption.derivation: { lookupEntity: 'I_UserSettingsForCompanyCode',
+          resultElement: 'CompanyCode',
+          binding: [ { targetElement : 'BusinessUser' , type : #PARAMETER, value : 'P_BusinessUser' } ] }
+    P_CompanyCode                 : fis_bukrs,
+
+    @AnalyticsDetails.query.variableSequence : 30
+    @Consumption.derivation: { lookupEntity: 'I_Ledger',
+          resultElement: 'Ledger', binding: [
+          { targetElement : 'IsLeadingLedger' , type : #CONSTANT, value : 'X' } ]
+         }
+    P_Ledger                      : fis_rldnr,
+
+    @AnalyticsDetails.query.variableSequence : 40
+    @Consumption.derivation: { lookupEntity: 'I_UserSettingsForDeprArea',
+          resultElement: 'AssetDepreciationArea', binding: [
+          { targetElement : 'BusinessUser' , type : #PARAMETER, value : 'P_BusinessUser' } ]
+         }
+    P_AssetDepreciationArea       : fis_afabe,
+
+    @AnalyticsDetails.query.variableSequence : 50
+    @Consumption.derivation: { lookupEntity: 'I_FiscalCalendarDateForLedger',
+    resultElement: 'FiscalYear', binding: [
+      { targetElement : 'CalendarDate' , type : #PARAMETER, value : 'P_KeyDate' },
+      { targetElement : 'CompanyCode', type : #PARAMETER, value : 'P_CompanyCode' },
+      { targetElement : 'Ledger' , type : #PARAMETER, value : 'P_Ledger' }]
+    }
+    @Consumption.valueHelp: '_FiscalYearVH'
+    P_FiscalYear                  : fis_gjahr,
+
+    @AnalyticsDetails.query.variableSequence : 60
+    @Consumption.derivation: {
+      lookupEntity : 'I_FsclCalDateFsclYrLastPeriod',
+      resultElement: 'FiscalPeriod', binding: [
+        { targetElement : 'CompanyCode', type : #PARAMETER, value : 'P_CompanyCode' },
+        { targetElement : 'Ledger' , type : #PARAMETER, value : 'P_Ledger' },
+        { targetElement : 'CalendarDate' , type : #PARAMETER, value : 'P_KeyDate' }]
+      }
+    @Consumption.valueHelp: '_FiscalYearPeriodVH'
+    P_FiscalPeriod                : fis_period_to,
+
+    @AnalyticsDetails.query.variableSequence : 70
+    @Consumption.derivation: { lookupEntity: 'I_Ledgercompanycodecrcyroles',
+          resultElement: 'CompanyCodeCurrencyRole', binding: [
+          { targetElement : 'Ledger' , type : #PARAMETER, value : 'P_Ledger' },
+          { targetElement : 'CompanyCode' , type : #PARAMETER, value : 'P_CompanyCode' } ]
+         }
+
+    @Consumption.valueHelpDefinition: {
+         entity: { name:    'I_CurrencyRoleInLedgerCoCodeVH',
+                   element: 'CurrencyRole'
+                 }
+                }
+    P_CurrencyRole                : fins_curtp,
+
+    @Consumption.hidden: true
+    @Consumption.derivation: { lookupEntity: 'I_FiscalYearPeriodForLedger',
+          resultElement: 'FiscalPeriodEndDate', binding: [
+          { targetElement : 'Ledger' , type : #PARAMETER, value : 'P_Ledger' },
+          { targetElement : 'CompanyCode' , type : #PARAMETER, value : 'P_CompanyCode' },
+          { targetElement : 'FiscalYear' , type : #PARAMETER, value : 'P_FiscalYear' },
+          { targetElement : 'FiscalPeriod' , type : #PARAMETER, value : 'P_FiscalPeriod' } ]
+         }
+    P_FiscalPeriodEndDate         : fagl_keydate,
+
+    @Consumption.hidden: true
+    @Consumption.derivation: { lookupEntity: 'I_LdgrCoCodeSelectedCrcyBranch',
+          resultElement: 'SelectedCurrencyBranch', binding: [
+          { targetElement : 'Ledger' , type : #PARAMETER, value : 'P_Ledger' },
+          { targetElement : 'CompanyCode' , type : #PARAMETER, value : 'P_CompanyCode' },
+          { targetElement : 'CurrencyRole' , type : #PARAMETER, value : 'P_CurrencyRole' } ]
+    }
+     P_SelectedCurrencyBranch      : fis_curtp
+
+ as select from Yyyyyyyyyyyy( P_AssetAccountingKeyFigureSet: :P_AssetAccountingKeyFigureSet,  P_FiscalYear: :P_FiscalYear , P_FiscalPeriod: :P_FiscalPeriod, P_KeyDate: :P_FiscalPeriodEndDate ) as AssetBal
+ 
+ {@AnalyticsDetails.query.display: #KEY
+  AssetBal.AssetAccountDetermination,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #ROWS
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetClass,
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #ROWS
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  MasterFixedAsset,
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #ROWS
+  @AnalyticsDetails.query.display: #KEY
+  FixedAsset,
+
+  // Columns (Key Figures):
+  //=======================
+  @AnalyticsDetails.query.axis: #COLUMNS
+  //@AnalyticsDetails.query.display: #TEXT    <<<<<Do not use this annotation: sorting of the columns in the history sheet gets lost
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  
+  AssetBal.AssetAccountingSortedKeyFigure                         as AssetAccountingKeyFigure,
+
+  @Semantics.currencyCode:true
+  AssetBal.DisplayCurrency,
+
+  @AnalyticsDetails.query.axis: #COLUMNS
+  @DefaultAggregation: #SUM
+  @Semantics: { amount : {currencyCode: 'DisplayCurrency'} }
+  cast ( AmountInDisplayCurrency as fis_balance_amount ) as AmountInDisplayCurrency,  
+  
+//    @AnalyticsDetails.query.display: #KEY
+//  @AnalyticsDetails.query.axis: #ROWS
+//ValorVenalImovel,
+//@AnalyticsDetails.query.display: #KEY
+//  @AnalyticsDetails.query.axis: #ROWS
+//ValorAquisicaoImovel,
+// @AnalyticsDetails.query.axis: #ROWS
+//  @AnalyticsDetails.query.display: #KEY
+//ValorImobilizado,
+//  
+//  @AnalyticsDetails.query.display: #KEY
+//  @AnalyticsDetails.query.axis: #ROWS
+//ValorInstalacao,
+//  @AnalyticsDetails.query.display: #KEY
+//  @AnalyticsDetails.query.axis: #ROWS
+//ValorProdutos,
+// 
+  
+//anlz
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY
+  ImobParalisado,
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  OrdemInterna,
+   @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY
+  OrdemManutencao,
+  
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  CentroCustoResp,
+
+ 
+//jounal
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  JointVenture,
+    @AnalyticsDetails.query.axis: #FREE
+    @AnalyticsDetails.query.display: #KEY
+  GrupoParticipacao,
+
+  @AnalyticsDetails.query.display: #KEY
+  ClasseParticipacao,
+  
+//  @AnalyticsDetails.query.display: #KEY_TEXT
+//  UGC.Text as TextoUGC,
+//anlu 
+
+     @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+MarcaEquipamento,
+  @AnalyticsDetails.query.display: #KEY_TEXT
+     @AnalyticsDetails.query.axis: #FREE
+  
+ModeloEquipamento,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+  
+CodigoPoco,
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  @AnalyticsDetails.query.axis: #FREE
+Cliente,
+   @AnalyticsDetails.query.axis: #FREE
+   @AnalyticsDetails.query.display: #KEY_TEXT
+Regiao,
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+Rua,
+  
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  @AnalyticsDetails.query.axis: #FREE
+ProprietarioCedente,
+ 
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+CPF,
+  
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+CNPJ,
+  
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+HistoricoImovel,
+  
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+HistoricoImovel2,
+  
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+MoedaAquisicaoImovel,
+
+ 
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+MoedaVenalImovel,
+
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+SitucaoImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+ModoAquisicaoImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+ZonaImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+DominioImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+DecretoAquisicao,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+IPTU,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+DataRegistroImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+FolhaLivroCompraVenda,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+LivroImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+CartorioImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+DataTransferencia,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+UnidadeMedidaArea,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+AreaImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+MunicipioImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+Lote,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+Quadra,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+PastaControleImobiliario,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+ContratoConvenio,
+//  @AnalyticsDetails.query.display: #KEY
+//  @AnalyticsDetails.query.axis: #ROWS
+//ValorHistoricoAquisicao,
+  
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+MoedaValorHistorico,
+
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+NumeroRegistroImovel,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+SRF,
+
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+CodigoProcesso,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+Beneficiario,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+Detentor,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+DataSaidaBem,
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+  MesTaxaLivreRisco,
+   
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY
+  AnoTaxaLivreRisco,
+    @AnalyticsDetails.query.axis: #FREE
+  
+  @AnalyticsDetails.query.display: #KEY
+  NumeroPasta,
+ 
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #TEXT_KEY
+  UnidadeGeradoraCaixa,
+
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+  Dummy,
+
+  @AnalyticsDetails.query.display: #KEY
+  @AnalyticsDetails.query.axis: #FREE
+  Sociedade,
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  @AnalyticsDetails.query.axis: #FREE
+  SociedadeTexto,
+
+  //Free characteristics:
+  //=====================
+ 
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AcqnProdnCostGLAccount,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.ChartOfAccounts,
+  
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.CompanyCode,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY
+  AssetBal.LedgerGroup,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY
+  AssetBal.Ledger,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetDepreciationArea,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.ChartOfDepreciation,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.FiscalYear,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.FiscalPeriod,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FinancialStatementVariant,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.ControllingArea,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetPlant,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Segment,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.FundsCenter,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.BusinessArea,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  _UGC.Text,
+    
+//  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+//  @AnalyticsDetails.query.axis: #FREE
+//  @AnalyticsDetails.query.totals: #SHOW
+//  cast(AssetBal.GroupMasterFixedAsset as fis_anlgr)               as GroupMasterFixedAsset,
+//
+//  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+//  @AnalyticsDetails.query.axis: #FREE
+//  @AnalyticsDetails.query.totals: #SHOW
+//  cast(AssetBal.GroupFixedAsset as fis_anlgr2)                    as GroupFixedAsset,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.PersonnelNumber,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetPersonnelNumber,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FinancialManagementArea,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Fund,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.GrantID,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FunctionalArea,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.BudgetPeriod,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.SubLedgerAcctLineItemType,
+
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetTransactionType,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetAcctTransClassfctn,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FinancialAccountType,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AccountingDocumentCreationDate,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.CreationTime,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.JointVentureCostRecoveryCode,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AccountingPrinciple,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FiscalYearVariant,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.CountryChartOfAccounts,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.GLAccount,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AlternativeGLAccount,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetBusinessArea,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetSegment,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetFunctionalArea,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.AssetBudgetPeriod,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetGrant,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetFund,
+
+//  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+//  @AnalyticsDetails.query.axis: #FREE
+//  AssetBal.AssetLocation,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetFundsCenter,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.RealEstateObject,
+ 
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.FirstAcquisitionFiscalYear,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.FirstAcquisitionFiscalPeriod,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetCapitalizationDate,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetDeactivationDate,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.FixedAssetGroup,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Supplier,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetSupplierName,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.InvestmentOrder,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.BaseUnit,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.InventoryIsCounted,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.LastInventoryDate,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.Inventory,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Group1AssetEvaluationKey,
+  
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Group2AssetEvaluationKey,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Group3AssetEvaluationKey,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Group4AssetEvaluationKey,
+
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  AssetBal.Group5AssetEvaluationKey,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AssetBal.AssetSerialNumber,
+  
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  InvestmentSupportMeasure,
+
+  @AnalyticsDetails.query.axis: #FREE
+  DepreciationStartDate,
+
+  @AnalyticsDetails.query.axis: #FREE
+  SpecialDeprStartDate,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  DepreciationKey,
+
+  @AnalyticsDetails.query.axis: #FREE
+  PlannedUsefulLifeInYears,
+
+  @AnalyticsDetails.query.axis: #FREE
+  PlannedUsefulLifeInPeriods,
+
+  @AnalyticsDetails.query.axis: #FREE
+  Country,
+  
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  NationalClassification,
+
+ 
+  @AnalyticsDetails.query.axis: #FREE
+  @AnalyticsDetails.query.display: #KEY_TEXT
+  TaxDepreciationGroup,
+
+  @AnalyticsDetails.query.axis: #FREE
+  AccountingDocument,
+
+  @AnalyticsDetails.query.axis: #FREE
+  Room,
+
+  @AnalyticsDetails.query.axis: #FREE
+  VehicleLicensePlateNumber,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  TaxJurisdiction,
+
+  @Consumption.filter: {selectionType: #SINGLE, multipleSelections: true, mandatory: false}
+  @AnalyticsDetails.query.axis: #FREE
+  WBSElementExternalID
+}
+where
+       CompanyCode                 = :P_CompanyCode
+  and  Ledger                      = :P_Ledger
+  and  AssetDepreciationArea       = :P_AssetDepreciationArea
+  and(
+       AssetDeactivationDate       >= :P_FiscalPeriodEndDate
+    or AssetDeactivationDate       = '00000000'
+  )
+  and  SelectedCurrencyBranch      = :P_SelectedCurrencyBranch
+  //The following properties of the where clause are used to enable the value help on the parameters by the analytical engine
+  and  AssetAccountingKeyFigureSet = :P_AssetAccountingKeyFigureSet
+  and  FiscalYear                  = :P_FiscalYear
+cubo
+
+@AbapCatalog.sqlViewName: 'YVIC_FIAAATVLIST'
+@AbapCatalog.compiler.compareFilter: true
+@AbapCatalog.preserveKey: true
+@Analytics.dataCategory: #CUBE
+@AccessControl.authorizationCheck: #CHECK
+@OData.publish: true
+
+define view YEIC_FIAA_ATIVO_LISTA with parameters
+    P_AssetAccountingKeyFigureSet : faa_key_figure_set,
+    P_FiscalYear                  : fis_gjahr,
+    P_FiscalPeriod                : fis_poper,
+    P_KeyDate                     : fagl_keydate 
+ 
+ as select from I_AssetBalanceCube (P_AssetAccountingKeyFigureSet: :P_AssetAccountingKeyFigureSet, P_FiscalYear: :P_FiscalYear, P_FiscalPeriod: :P_FiscalPeriod, P_KeyDate: :P_KeyDate )
+   
+
+ association [1..1]    to I_FixedAsset                  as _FixedAsset                  on  $projection.CompanyCode      = _FixedAsset.CompanyCode
+                      and $projection.MasterFixedAsset = _FixedAsset.MasterFixedAsset
+                      and $projection.FixedAsset       = _FixedAsset.FixedAsset
+                      
+ association [1..1]  to YEIB_YSFI_UGC as _UGC on   $projection.unidadegeradoracaixa  = _UGC.Ugc 
+           
+
+ association [1..1] to I_FixedAssetAssgmt as _Fixed on $projection.CompanyCode = _Fixed.CompanyCode 
+                                                    and  $projection.MasterFixedAsset  = _Fixed.MasterFixedAsset
+                                                    and $projection.FixedAsset = _Fixed.FixedAsset    
+                     
+ association [1..1] to I_Globalcompany     as global  on I_AssetBalanceCube.CompanyCode  =  global.Company  
+ association [1..1] to I_JournalEntryItem  as journal on $projection.MasterFixedAsset  =  journal.MasterFixedAsset
+                                                      and I_AssetBalanceCube.CompanyCode = journal.CompanyCode
+                                                      and I_AssetBalanceCube.FiscalYear = journal.FiscalYear
+                                                      and I_AssetBalanceCube.Ledger = journal.Ledger
+                                                      and I_AssetBalanceCube.LedgerFiscalYear = journal.LedgerFiscalYear
+
+ association [1..1] to I_FiscalPeriodForVariant      as _FiscalPeriodForVariant      on  $projection.LedgerFiscalYear  = _FiscalPeriodForVariant.FiscalYear
+                                                                                      and $projection.fiscalperiod      = _FiscalPeriodForVariant.FiscalPeriod
+                                                                                      and $projection.FiscalYearVariant = _FiscalPeriodForVariant.FiscalYearVariant
+{@ObjectModel.foreignKey.association: '_CompanyCode'
+  key CompanyCode,
+      @ObjectModel.foreignKey.association: '_DepreciationArea'
+  key AssetDepreciationArea,
+      @ObjectModel.foreignKey.association: '_MasterFixedAsset'
+  key MasterFixedAsset,
+      @ObjectModel.foreignKey.association: '_FixedAsset'
+  key FixedAsset,
+      @ObjectModel.foreignKey.association: '_Ledger'
+  key Ledger,
+      @ObjectModel.foreignKey.association: '_FiscalYear'
+  key FiscalYear,
+       //@ObjectModel.foreignKey.association: '_FicalPeriodForVariant'
+  key _FiscalPeriodForVariant.FiscalPeriod,
+      @ObjectModel.foreignKey.association: '_SubledgerAccLineItemType'
+  key SubLedgerAcctLineItemType,
+      @ObjectModel.foreignKey.association: '_AssetAcctTransClassfctn'
+  key AssetAcctTransClassfctn,
+      @ObjectModel.foreignKey.association: '_AssetKeyFigure'
+  key AssetAccountingKeyFigure,
+      @ObjectModel.foreignKey.association: '_AssetKeyFigureSet'
+  key AssetAccountingKeyFigureSet,
+      @ObjectModel.foreignKey.association: '_JournalEntry'
+  key AccountingDocument,
+  key LedgerGLLineItem,
+  key TransactionSubitem,
+  key DebitCreditCode,
+      @ObjectModel.foreignKey.association: '_CurrencyRole'
+  key CurrencyRole,
+
+      @Semantics.fiscal.year: true
+      @ObjectModel.foreignKey.association: null
+      LedgerFiscalYear,
+      @ObjectModel.foreignKey.association: '_FiscalYearVariant'
+      @Semantics.fiscal.yearVariant: true
+      FiscalYearVariant,
+      @Semantics.fiscal.yearPeriod: true
+      FiscalYearPeriod,
+      DepreciationFiscalPeriod,
+      PostingDate,
+
+       //I_FIXEDASSETASSGMT Fields:
+      _Fixed.IsShutDown as ImobParalisado,
+      _Fixed.MaintenanceOrder as OrdemManutencao,
+      _Fixed.ResponsibleCostCenter as CentroCustoResp,
+      _Fixed.InternalOrder as OrdemInterna,
+         
+      
+      
+      // sociedade
+      global.Company as Sociedade,
+      global.CompanyName as SociedadeTexto,
+      
+      //YSFI_UGC Fields:
+      
+         
+      //ANLU Fields:
+    _FixedAsset.MarcaEquipamento,
+    _FixedAsset.TipoAtivo,
+    _FixedAsset.ModeloEquipamento,
+    _FixedAsset.CodigoPoco,
+    _FixedAsset.Cliente,
+    _FixedAsset.Regiao,
+    _FixedAsset.Rua,
+    _FixedAsset.ProprietarioCedente,
+    _FixedAsset.CPF,
+    _FixedAsset.CNPJ,
+    _FixedAsset.HistoricoImovel,
+    _FixedAsset.HistoricoImovel2,
+    _FixedAsset.MoedaAquisicaoImovel,
+    _FixedAsset.ValorAquisicaoImovel,
+    _FixedAsset.MoedaVenalImovel,
+    _FixedAsset.ValorVenalImovel,
+    _FixedAsset.SitucaoImovel,
+    _FixedAsset.ModoAquisicaoImovel,
+    _FixedAsset.ZonaImovel,
+    _FixedAsset.DominioImovel,
+    _FixedAsset.DecretoAquisicao,
+    _FixedAsset.IPTU,
+    _FixedAsset.DataRegistroImovel,
+    _FixedAsset.FolhaLivroCompraVenda,
+    _FixedAsset.LivroImovel,
+    _FixedAsset.CartorioImovel,
+    _FixedAsset.DataTransferencia,
+    _FixedAsset.UnidadeMedidaArea,
+    _FixedAsset.AreaImovel,
+    _FixedAsset.MunicipioImovel,
+    _FixedAsset.Lote,
+    _FixedAsset.Quadra,
+    _FixedAsset.PastaControleImobiliario,
+    _FixedAsset.ContratoConvenio,
+    _FixedAsset.ValorHistoricoAquisicao,
+    _FixedAsset.MoedaValorHistorico,
+    _FixedAsset.NumeroRegistroImovel,
+    _FixedAsset.SRF,
+    _FixedAsset.ValorImobilizado,
+    _FixedAsset.ValorInstalacao,
+    _FixedAsset.ValorProdutos,
+    _FixedAsset.CodigoProcesso,
+    _FixedAsset.Beneficiario,
+    _FixedAsset.Detentor,
+    _FixedAsset.DataSaidaBem,
+    _FixedAsset.MesTaxaLivreRisco,
+    _FixedAsset.AnoTaxaLivreRisco,
+    _FixedAsset.NumeroPasta,
+    _FixedAsset.UnidadeGeradoraCaixa,
+    _FixedAsset.Dummy,
+        
+     // JournalEntry
+     
+     journal.JointVenture as JointVenture,
+     journal.JointVentureEquityGroup as GrupoParticipacao,
+     journal.JointVentureEquityType as ClasseParticipacao,
+     
+     
+      @ObjectModel.foreignKey.association: '_AssetSortedKeyFigureSetSpec'
+      AssetAccountingSortedKeyFigure,
+
+      @ObjectModel.foreignKey.association: '_LedgerGroup'
+      LedgerGroup,
+
+      @ObjectModel.foreignKey.association: '_ChartOfAccounts'
+      ChartOfAccounts,
+
+      @ObjectModel.foreignKey.association: '_AcqnProdnCostGLAccount'
+      AcqnProdnCostGLAccount,
+
+      @ObjectModel.foreignKey.association: '_GLAccountInChartOfAccounts'
+      GLAccount,
+      @ObjectModel.foreignKey.association: '_AlternativeGLAccount'
+      AlternativeGLAccount,
+      GroupMasterFixedAsset,
+      GroupFixedAsset,
+      @ObjectModel.foreignKey.association: '_FinancialAccountType'
+      FinancialAccountType,
+      @Semantics.businessDate.at: true
+      AccountingDocumentCreationDate,
+      CreationTime,
+      JointVentureCostRecoveryCode,
+      @ObjectModel.foreignKey.association: '_ChartOfDepreciation'
+      ChartOfDepreciation,
+      @ObjectModel.foreignKey.association: '_Plant'
+      Plant,
+      @ObjectModel.foreignKey.association: '_BusinessArea'
+      BusinessArea,
+      PersonnelNumber,
+      @ObjectModel.foreignKey.association: '_FinancialManagementArea'
+      FinancialManagementArea,
+      @ObjectModel.foreignKey.association: '_Fund'
+      Fund,
+      GrantID,
+      @ObjectModel.foreignKey.association: '_FunctionalArea'
+      FunctionalArea,
+      @ObjectModel.foreignKey.association: '_BudgetPeriod'
+      BudgetPeriod,
+
+      @ObjectModel.foreignKey.association: '_Segment'
+      Segment,
+      FundsCenter,
+      @ObjectModel.foreignKey.association: '_AssetTransactionType'
+      AssetTransactionType,
+
+      @ObjectModel.foreignKey.association: '_Country'
+      Country,
+      @ObjectModel.foreignKey.association: '_ControllingArea'
+      ControllingArea,
+      @ObjectModel.foreignKey.association: '_CountryChartOfAccounts'
+      CountryChartOfAccounts,
+
+      FinancialStatementVariant,
+      @ObjectModel.foreignKey.association: '_AccountingPrinciple'
+      AccountingPrinciple,
+
+      AssetValueDate,
+      ReferenceDocument,
+      ReferenceDocumentItem,
+      IsReversal,
+      IsReversed,
+      DocumentDate,
+      @ObjectModel.foreignKey.association: '_AccountingDocumentType'
+      AccountingDocumentType,
+      DocumentItemText,
+      AssignmentReference,
+      GLBusinessTransactionType,
+      LogicalSystem,
+      PartnerMasterFixedAsset,
+      PartnerFixedAsset,
+      ReferenceDocumentContext,
+      ReferenceDocumentType,
+
+      @ObjectModel.foreignKey.association: '_SelectedCurrencyBranch'
+      @Environment.sql.passValue : true
+      SelectedCurrencyBranch,
+      @Semantics.currencyCode:true
+      DisplayCurrency,
+
+      @DefaultAggregation:#SUM
+      @Semantics.amount.currencyCode: 'DisplayCurrency'
+      AmountInDisplayCurrency,
+
+      /* Fields from Fixed Asset */
+      @ObjectModel.foreignKey.association: '_AssetAccountDetermination'
+      AssetAccountDetermination,
+      @ObjectModel.foreignKey.association: '_AssetClass'
+      AssetClass,
+      AssetCapitalizationDate,
+      FirstAcquisitionFiscalYear,
+      FirstAcquisitionFiscalPeriod,
+      AssetDeactivationDate,
+      @ObjectModel.foreignKey.association: '_FixedAssetGroup'
+      FixedAssetGroup,
+      @ObjectModel.foreignKey.association: '_Supplier'
+      Supplier,
+      AssetSupplierName,
+      @ObjectModel.foreignKey.association: '_InvestmentOrder'
+      InvestmentOrder,
+      @ObjectModel.foreignKey.association: '_UnitOfMeasure'
+      BaseUnit,
+      InventoryIsCounted,
+      LastInventoryDate,
+      Inventory,
+      @ObjectModel.foreignKey.association: '_Group1AssetEvaluationKey'
+      Group1AssetEvaluationKey,
+      @ObjectModel.foreignKey.association: '_Group2AssetEvaluationKey'
+      Group2AssetEvaluationKey,
+      @ObjectModel.foreignKey.association: '_Group3AssetEvaluationKey'
+      Group3AssetEvaluationKey,
+      @ObjectModel.foreignKey.association: '_Group4AssetEvaluationKey'
+      Group4AssetEvaluationKey,
+      @ObjectModel.foreignKey.association: '_Group5AssetEvaluationKey'
+      Group5AssetEvaluationKey,
+      AssetSerialNumber,
+      @Analytics.internalName: #LOCAL
+      WBSElementInternalID,
+      @Consumption.hidden: true
+      AssetAuthorizationContext,
+
+      /* Fields from Fixed Asset (Time-Dependent Data) */
+      @ObjectModel.foreignKey.association: '_AssetBusinessArea'
+      AssetBusinessArea,
+      AssetFund,
+    
+      @ObjectModel.foreignKey.association: '_AssetSegment'
+      AssetSegment,     
+      AssetPlant,
+      AssetBudgetPeriod,
+      AssetGrant,
+      AssetPersonnelNumber,
+      @ObjectModel.foreignKey.association: '_AssetFunctionalArea'
+      AssetFunctionalArea,
+      RealEstateObject,
+      AssetFundsCenter,
+      Room,
+      VehicleLicensePlateNumber,
+      TaxJurisdiction,
+
+      /* Fields from Fixed Asset Valuation */
+      @ObjectModel.foreignKey.association: '_InvestmentSupportMeasure'
+      InvestmentSupportMeasure,
+      DepreciationStartDate,
+      SpecialDeprStartDate,
+      @ObjectModel.foreignKey.association: '_DepreciationKey'
+      DepreciationKey,
+      PlannedUsefulLifeInYears,
+      PlannedUsefulLifeInPeriods,
+      OriglAstUsefulLifeInYears,
+      OriglAstUsefulLifeInPerds,
+      DeprKeyChangeoverYear,
+      DeprKeyChangeoverPeriod,
+      VintageYear,
+      VintageMonth,
+      ReplacementValueIndexSers,
+      RplcmtValueAgingIndexSers,
+
+      /* Fields from Fixed Asset Country Data */
+      @ObjectModel.foreignKey.association: '_FixedAssetNatlClfn'
+      NationalClassification,
+      @ObjectModel.foreignKey.association: '_TaxDepreciationGroup'
+      TaxDepreciationGroup,
+      
+
+      WBSElementExternalID,
+
+      /*Associations */
+      _CompanyCode,
+      _CountryChartOfAccounts,
+      _DepreciationArea,
+      _ChartOfAccounts,
+      _ControllingArea,
+      _MasterFixedAsset,
+      _FixedAsset,
+      _AssetAccountDetermination,
+      _AssetClass,
+      _Ledger,
+      _FiscalYear,
+      _JournalEntry,
+      _SubLedgerAccLineItemType,
+      _LedgerGroup,
+      _GLAccountInChartOfAccounts,
+      _AlternativeGLAccount,
+      _AssetAcctTransClassfctn,
+      _FinancialAccountType,
+      _ChartOfDepreciation,
+      _AccountingPrinciple,
+      _Plant,
+      _BusinessArea,
+      _Segment,
+      _FunctionalArea,
+      _AssetTransactionType,
+      _AssetBusinessArea,
+      _AssetSegment,
+      _AssetFunctionalArea,
+      _UGC,
+      _AssetPlant,
+      _AssetKeyFigure,
+      _AssetKeyFigureSet,
+      _AssetSortedKeyFigureSetSpec,
+      _Currency,
+      _CurrencyRole,
+      _FixedAssetGroup,
+      _InvestmentOrder,
+      _UnitOfMeasure,
+      _Group1AssetEvaluationKey,
+      _Group2AssetEvaluationKey,
+      _Group3AssetEvaluationKey,
+      _Group4AssetEvaluationKey,
+      _Group5AssetEvaluationKey,
+      _InvestmentSupportMeasure,
+      _DepreciationKey,
+      _AcqnProdnCostGLAccount,
+      _FiscalYearVariant,
+      _FiscalPeriodForVariant,
+      _FixedAssetCountryData,
+      _FixedAssetNatlClfn,
+      _TaxDepreciationGroup,
+      _Country,
+      _FinancialManagementArea,
+      _Fund,
+      _BudgetPeriod,
+      _Supplier,
+      _SelectedCurrencyBranch,
+      _AccountingDocumentType
+      
+}where  AssetAccountingKeyFigureSet = :P_AssetAccountingKeyFigureSet

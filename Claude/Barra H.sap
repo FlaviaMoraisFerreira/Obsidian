@@ -1,0 +1,15 @@
+[System]
+Name=Q15
+Description=O-I ::: Q15
+Client=100
+[User]
+Name=B533589
+Language=PT
+[Function]
+Title=Barra H
+Command=/h
+Type=SystemCommand
+[Configuration]
+WorkDir=C:\Users\ademir.yunoguthi.jr\Desktop
+[Options]
+Reuse=1

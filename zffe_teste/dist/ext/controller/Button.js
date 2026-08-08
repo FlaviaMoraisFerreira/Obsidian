@@ -1,0 +1,2 @@
+sap.ui.define(["sap/m/MessageToast"],function(o){"use strict";return{CopyButton:function(e,a){if(a&&a.length>0){var r=a[0];var t=r.getProperty("ProductName");if(t){navigator.clipboard.writeText(t).then(function(){o.show("Produto copiado: "+t)}).catch(function(e){o.show("Erro ao acessar a área de transferência do computador.");console.error(e)})}else{o.show("O campo 'productname' está sem dados para este registro.")}}else{o.show("Por favor, selecione uma linha na tabela.")}}}});
+//# sourceMappingURL=Button.js.map

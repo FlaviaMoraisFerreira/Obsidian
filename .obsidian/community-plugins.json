@@ -1,4 +1,6 @@
 [
-  "google-drive-sync",
-  "obsidian-git"
+  "obsidian-git",
+  "vscode-editor",
+  "open-vscode",
+  "terminal"
 ]
