@@ -18,6 +18,18 @@
               "icon": "lucide-file-text",
               "title": "Resumo_Aula_TM_EWM"
             }
+          },
+          {
+            "id": "689c6e96a2f5cccb",
+            "type": "leaf",
+            "state": {
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.13.4"
+              },
+              "icon": "lucide-book-up",
+              "title": "Notas de Lançamento 1.13.4"
+            }
           }
         ]
       }
@@ -140,6 +152,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "Claude/Treinamento Funcional/Resumo_Aula_TM_EWM.pdf",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -249,7 +262,7 @@
               },
               "pinned": true,
               "icon": "terminal",
-              "title": "✳ Atualizar pastas do Obsidian com arquivos do Google Drive"
+              "title": "cmd"
             }
           }
         ],
@@ -275,7 +288,7 @@
       "templater-obsidian:Templater": false
     }
   },
-  "active": "78f216a492ac6305",
+  "active": "7181203cb5d1fad8",
   "lastOpenFiles": [
     "Claude/Treinamento Funcional/Resumo_Aula_TM_EWM.pdf",
     "Claude/Orçamento de Projetos - Código Completo.md",
