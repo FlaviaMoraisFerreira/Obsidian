@@ -11,14 +11,12 @@
             "id": "3c53d7687579dbb7",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "pdf",
               "state": {
-                "file": "Claude/Orçamento de Projetos - Código Completo.md",
-                "mode": "source",
-                "source": false
+                "file": "Claude/Treinamento Funcional/Resumo_Aula_TM_EWM.pdf"
               },
-              "icon": "lucide-file",
-              "title": "Orçamento de Projetos - Código Completo"
+              "icon": "lucide-file-text",
+              "title": "Resumo_Aula_TM_EWM"
             }
           }
         ]
@@ -142,7 +140,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Claude/Orçamento de Projetos - Código Completo.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -211,8 +208,52 @@
               "icon": "lucide-list",
               "title": "Sumário"
             }
+          },
+          {
+            "id": "7181203cb5d1fad8",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "terminal:terminal",
+              "state": {
+                "terminal:terminal": {
+                  "cwd": "G:\\Meu Drive\\Obsidian\\FlaviaFau",
+                  "focus": false,
+                  "profile": {
+                    "args": [],
+                    "environment": [],
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "followTheme": true,
+                    "name": "",
+                    "platforms": {
+                      "win32": true
+                    },
+                    "pythonExecutable": "python3",
+                    "restoreHistory": false,
+                    "rightClickAction": "copyPaste",
+                    "successExitCodes": [
+                      "0",
+                      "SIGINT",
+                      "SIGTERM"
+                    ],
+                    "terminalOptions": {
+                      "documentOverride": null
+                    },
+                    "type": "integrated",
+                    "useWin32Conhost": true
+                  },
+                  "profileSourceId": "win32IntegratedDefault",
+                  "serial": null,
+                  "userTitle": ""
+                }
+              },
+              "pinned": true,
+              "icon": "terminal",
+              "title": "✳ Atualizar pastas do Obsidian com arquivos do Google Drive"
+            }
           }
-        ]
+        ],
+        "currentTab": 6
       }
     ],
     "direction": "horizontal",
@@ -234,21 +275,23 @@
       "templater-obsidian:Templater": false
     }
   },
-  "active": "3c53d7687579dbb7",
+  "active": "78f216a492ac6305",
   "lastOpenFiles": [
     "Claude/Treinamento Funcional/Resumo_Aula_TM_EWM.pdf",
-    "Claude/Treinamento Funcional/Resumo_Aula_ACM.pdf",
     "Claude/Orçamento de Projetos - Código Completo.md",
-    "Claude/ABAP inline/plano_abap_inline_aprofundado.pdf",
-    "Claude/ABAP inline/plano_abap_inline.pdf",
-    "Claude/ABAP inline/exemplos_praticos_abap_inline.pdf",
+    "Claude/API/Estudo de caso Rap API/desktop.ini",
+    "Claude/API/Estudo de caso Rap API/resumo_fiori_rap_crud.pdf",
+    "Claude/API/Estudo de caso Rap API",
+    "Claude/FioriClaude/Orçamento de Projetos - Código Completo.md",
+    "Claude/API/Plano de Estudos - BTP, Postman e GitHub.docx",
+    "Claude/API",
+    "Claude/FioriClaude/Trabalho/Orçamento de Projetos - RAP Fiori.md",
+    "Claude/FioriClaude/Trabalho/desktop.ini",
+    "Claude/FioriClaude/Trabalho",
+    "Claude/Pi cpi/resumo_cpi_apollo_integracao.pdf",
+    "Claude/ET Sipal/desktop.ini",
+    "Claude/ET Sipal/EF_ET_Modelo_Oficial_SIPAL.docx",
     "Templates/Planejamento de Faxina.md",
-    "Templates/Planejamento de Faxina.md.tmp.29676.1fa40ec497b1",
-    "Templates/Planejamento de Faxina.md.tmp.29676.c86afa315597",
-    "Templates/Planejamento de Faxina.md.tmp.29676.6740f838ff0a",
-    "Templates/Planejamento de Faxina.md.tmp.29676.d79f632ebf0c",
-    "Templates/Planejamento de Faxina.md.tmp.29676.45ab99a015cf",
-    "IA/Modulo 1 - Fundamentos do Claude - Resumo.pdf",
     "Templates/ABAP/Classe ABAP (OO).md.md",
     "Templates/ABAP/Sem título.md",
     "Templates/ABAP/RFC_BAPI.md.md",
