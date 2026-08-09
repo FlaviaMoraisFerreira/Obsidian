@@ -2,5 +2,6 @@
   "obsidian-git",
   "vscode-editor",
   "open-vscode",
-  "terminal"
+  "terminal",
+  "templater-obsidian"
 ]
